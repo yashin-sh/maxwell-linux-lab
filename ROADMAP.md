@@ -8,6 +8,19 @@ Make pre-GSP NVIDIA Maxwell hardware a first-class, measurable, maintainable Lin
 
 ---
 
+## First experiments on Windows 10
+
+Use the [Windows workflow](docs/WINDOWS.md) before changing the reference laptop's OS. Linux development can proceed independently.
+
+- [x] Add read-only Windows display adapter inventory and optional NVIDIA telemetry
+- [x] Add timed PresentMon recording and frame interval statistics
+- [ ] Verify Intel and NVIDIA adapters, driver versions and available sensors on the laptop
+- [ ] Record three warmed native DirectX runs of a repeatable scene on AC power
+- [ ] Check capture coverage, active GPU, clock stability, temperatures and variance
+- [ ] If the driver and title support DXVK, change only the rendering path and repeat
+- [ ] Identify a reproducible bottleneck before proposing any optimization
+- [ ] Reuse the workload for Linux investigation where feasible
+
 ## Phase 0 — Project foundation
 
 ### Repository and governance
@@ -126,8 +139,8 @@ Goal: establish reproducible performance and behavior before changing code.
 - [ ] Capture MangoHud frame-time logs
 - [ ] Archive exact software versions
 
-### Optional Baseline C — Windows historical reference
-- [ ] Only if useful, record a one-time external Windows performance baseline
+### Baseline C — Windows reference
+- [ ] Link the initial Windows measurements and record differences in the rendering path
 - [ ] Keep it separate from Linux development acceptance criteria
 - [ ] Do not let Windows-specific behavior block Linux-focused work
 

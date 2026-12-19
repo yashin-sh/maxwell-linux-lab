@@ -1,9 +1,12 @@
 from __future__ import annotations
 
 import argparse
+import csv
+import subprocess
 from pathlib import Path
 import sys
 
+from . import windows
 from .bench import run_benchmark
 from .characterize import characterize
 from .collect import collect_inventory, write_json
@@ -13,7 +16,7 @@ from .sanitize import UnsafePublicOutput
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="maxwell-lab",
-        description="Measurement-first tooling for Maxwell Linux GPU investigations.",
+        description="Measurement-first tooling for Maxwell GPU investigations.",
     )
     subparsers = parser.add_subparsers(dest="command_name", required=True)
 
@@ -76,12 +79,41 @@ def build_parser() -> argparse.ArgumentParser:
         help="Command to execute after '--'.",
     )
 
+    win = subparsers.add_parser("windows-inventory", help="Read Windows adapters and NVIDIA sensors.")
+    win.add_argument("--output", type=Path, default=Path("artifacts/windows/inventory.json"))
+
+    capture = subparsers.add_parser("windows-capture", help="Measure a running game with PresentMon.")
+    capture.add_argument("--presentmon", type=Path, required=True, help="PresentMon console .exe")
+    capture.add_argument("--process", required=True, help="Game executable name, e.g. game.exe")
+    capture.add_argument("--seconds", type=int, default=60)
+    capture.add_argument("--output-dir", type=Path, default=Path("artifacts/windows"))
+
     return parser
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
+
+    if args.command_name in ("windows-inventory", "windows-capture"):
+        try:
+            if args.command_name == "windows-inventory":
+                data = windows.inventory()
+                write_json(args.output, data)
+                print(args.output)
+                if "adapter_error" in data:
+                    print(data["adapter_error"], file=sys.stderr)
+                if "error" in data["nvidia"]:
+                    print(data["nvidia"]["error"], file=sys.stderr)
+                    if "adapter_error" in data:
+                        return 1
+            else:
+                summary = windows.capture(args.presentmon, args.process, args.seconds, args.output_dir)
+                print(summary.read_text(encoding="utf-8"))
+        except (OSError, ValueError, subprocess.SubprocessError, csv.Error) as exc:
+            print(f"{args.command_name} failed: {exc}", file=sys.stderr)
+            return 1
+        return 0
 
     if args.command_name == "inventory":
         data = collect_inventory(include_hostname=args.include_hostname)

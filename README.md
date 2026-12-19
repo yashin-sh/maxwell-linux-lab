@@ -1,6 +1,17 @@
-# Maxwell Linux Lab
+# Maxwell Lab
 
-A measurement-first engineering project to improve Linux support and performance for pre-GSP NVIDIA Maxwell GPUs, using the **GeForce GTX 960M / GM107** as the initial reference platform.
+Measure **GeForce GTX 960M / GM107** performance on Windows 10 first, then use the same laptop to investigate the open Linux driver stack.
+
+## Start on Windows 10
+
+With Python 3.11+ and the Python launcher installed, open PowerShell in the extracted repository and run
+
+```powershell
+.\windows.cmd windows-inventory
+Get-Content .\artifacts\windows\inventory.json
+```
+
+The inventory reads adapter and driver information without changing GPU settings. See [the Windows guide](docs/WINDOWS.md) for a timed PresentMon capture and an initial DirectX baseline. The [Linux workflow](#linux-quick-start) remains available independently.
 
 > **Project status:** v0.1.0 — lab foundation and baseline tooling.
 
@@ -24,7 +35,7 @@ This repository is **not** a from-scratch GPU driver rewrite. It is a lab, tooli
 - NVIDIA GeForce GTX 960M
 - GM107 / first-generation Maxwell
 - Intel iGPU + NVIDIA dGPU laptop configuration
-- Fedora Workstation as the primary development distribution
+- Windows 10 for initial measurements and Fedora Workstation for Linux driver development
 
 The GTX 960M is a **reference platform**, not the only target.
 
@@ -43,7 +54,7 @@ We explicitly avoid model-specific hacks when an architecture-level solution is 
 1. **Measure before changing code.**
 2. **Change one variable at a time.**
 3. **Use the proprietary Linux driver as the primary Linux performance baseline.**
-4. **Keep Windows optional and external to the development workflow.**
+4. **Start with Windows measurements and evaluate Linux driver changes against Linux controls.**
 5. **Treat average FPS as insufficient: record frame times, 1% lows, clocks, thermals, and runtime power state.**
 6. **Do not assume a performance problem belongs to NVK. Verify clocks and power state first.**
 7. **Prefer upstreamable patches over permanent out-of-tree hacks.**
@@ -51,7 +62,7 @@ We explicitly avoid model-specific hacks when an architecture-level solution is 
 9. **Keep measurements reproducible and machine-readable.**
 10. **Generalize from GM107 only after evidence supports the generalization.**
 
-## Target stack
+## Linux target stack
 
 ```text
 Windows game
@@ -77,14 +88,14 @@ For native Vulkan applications, the upper translation layers are absent.
 
 ## Baseline matrix
 
-The first milestone compares two Linux configurations on the same hardware:
+After the native Windows baseline, compare two Linux configurations on the same hardware.
 
 | Baseline | Purpose |
 |---|---|
 | Fedora + NVIDIA proprietary 580 | Linux performance/reference baseline |
 | Fedora + Nouveau + NVK/NAK | Open-source baseline |
 
-An optional Windows baseline may be recorded as an external historical performance reference, but it is not required to develop or validate Linux changes.
+Windows measurements give context. Only matched Linux runs count toward the Linux targets below.
 
 ## Success criteria
 
@@ -128,7 +139,7 @@ This first version provides:
 
 No driver modifications are included in v0.1.0.
 
-## Quick start
+## Linux quick start
 
 ### 1. Install basic Fedora tools
 
@@ -195,7 +206,8 @@ For games, use a deterministic in-game benchmark and MangoHud logging. Native FP
 ├── docs/
 │   ├── ARCHITECTURE.md
 │   ├── METHODOLOGY.md
-│   └── SAFETY.md
+│   ├── SAFETY.md
+│   └── WINDOWS.md
 ├── scripts/
 │   └── check-environment.sh
 ├── src/
@@ -203,9 +215,12 @@ For games, use a deterministic in-game benchmark and MangoHud logging. Native FP
 │       ├── __init__.py
 │       ├── bench.py
 │       ├── cli.py
-│       └── collect.py
+│       ├── collect.py
+│       └── windows.py
 ├── tests/
-│   └── test_collect.py
+│   ├── test_collect.py
+│   └── test_windows.py
+├── windows.cmd
 └── .github/
     ├── workflows/ci.yml
     ├── ISSUE_TEMPLATE/
@@ -214,7 +229,7 @@ For games, use a deterministic in-game benchmark and MangoHud logging. Native FP
     └── pull_request_template.md
 ```
 
-## What we measure
+## What we measure on Linux
 
 At minimum:
 
